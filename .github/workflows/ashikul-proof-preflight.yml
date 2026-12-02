@@ -44,14 +44,14 @@ jobs:
           echo "$(( $(date +%s) + 2700 ))" > "$RUNNER_TEMP/check-deadline"
           cat > "$RUNNER_TEMP/check-pass.sh" <<'CHECK'
           set -euo pipefail
-          mkdir -p "$RUNNER_TEMP/verdicts" proofs
+          mkdir -p "$RUNNER_TEMP/verdicts" proofs reductions
           while (( $(date +%s) < $(cat "$RUNNER_TEMP/check-deadline") )); do
             git fetch --quiet --depth 1 --filter=blob:none https://github.com/ashikul/open-math-agents refs/heads/codex/lefttosolve-verify-20261202
             rev=$(git rev-parse FETCH_HEAD)
             changed=false
-            git show "$rev:preflight/proofs.txt" > "$RUNNER_TEMP/proofs.txt"
+            git show "$rev:preflight/new-files.txt" > "$RUNNER_TEMP/proofs.txt"
             while IFS= read -r file || [[ -n "$file" ]]; do
-              [[ "$file" =~ ^proofs/[A-Za-z0-9_.-]+\.lean$ ]] || exit 2
+              [[ "$file" =~ ^(proofs|reductions)/[A-Za-z0-9_.-]+\.lean$ ]] || exit 2
               blob=$(git rev-parse "$rev:$file")
               output="$RUNNER_TEMP/verdicts/$(basename "$file").$blob.json"
               [[ ! -f "$output" ]] || continue
@@ -64,7 +64,7 @@ jobs:
               cat "$output" >> "$GITHUB_STEP_SUMMARY"
               changed=true
             done < "$RUNNER_TEMP/proofs.txt"
-            if git cat-file -e "$rev:preflight/finished" 2>/dev/null; then
+            if git cat-file -e "$rev:preflight/finished-v2" 2>/dev/null; then
               echo "VERIFY_FINISHED=true" >> "$GITHUB_ENV"
               break
             fi
@@ -75,7 +75,7 @@ jobs:
             echo "VERIFY_FINISHED=true" >> "$GITHUB_ENV"
           fi
           CHECK
-      - name: Check proof revisions in round 1
+      - name: Check proof or reduction revisions in round 1
         id: r1
         if: env.VERIFY_FINISHED != 'true'
         run: bash "$RUNNER_TEMP/check-pass.sh"
@@ -85,7 +85,7 @@ jobs:
           name: verdicts-round-1
           path: ${{ runner.temp }}/verdicts
           retention-days: 7
-      - name: Check proof revisions in round 2
+      - name: Check proof or reduction revisions in round 2
         id: r2
         if: env.VERIFY_FINISHED != 'true'
         run: bash "$RUNNER_TEMP/check-pass.sh"
@@ -95,7 +95,7 @@ jobs:
           name: verdicts-round-2
           path: ${{ runner.temp }}/verdicts
           retention-days: 7
-      - name: Check proof revisions in round 3
+      - name: Check proof or reduction revisions in round 3
         id: r3
         if: env.VERIFY_FINISHED != 'true'
         run: bash "$RUNNER_TEMP/check-pass.sh"
@@ -105,7 +105,7 @@ jobs:
           name: verdicts-round-3
           path: ${{ runner.temp }}/verdicts
           retention-days: 7
-      - name: Check proof revisions in round 4
+      - name: Check proof or reduction revisions in round 4
         id: r4
         if: env.VERIFY_FINISHED != 'true'
         run: bash "$RUNNER_TEMP/check-pass.sh"
@@ -115,7 +115,7 @@ jobs:
           name: verdicts-round-4
           path: ${{ runner.temp }}/verdicts
           retention-days: 7
-      - name: Check proof revisions in round 5
+      - name: Check proof or reduction revisions in round 5
         id: r5
         if: env.VERIFY_FINISHED != 'true'
         run: bash "$RUNNER_TEMP/check-pass.sh"
@@ -125,7 +125,7 @@ jobs:
           name: verdicts-round-5
           path: ${{ runner.temp }}/verdicts
           retention-days: 7
-      - name: Check proof revisions in round 6
+      - name: Check proof or reduction revisions in round 6
         id: r6
         if: env.VERIFY_FINISHED != 'true'
         run: bash "$RUNNER_TEMP/check-pass.sh"
@@ -135,7 +135,7 @@ jobs:
           name: verdicts-round-6
           path: ${{ runner.temp }}/verdicts
           retention-days: 7
-      - name: Check proof revisions in round 7
+      - name: Check proof or reduction revisions in round 7
         id: r7
         if: env.VERIFY_FINISHED != 'true'
         run: bash "$RUNNER_TEMP/check-pass.sh"
@@ -145,7 +145,7 @@ jobs:
           name: verdicts-round-7
           path: ${{ runner.temp }}/verdicts
           retention-days: 7
-      - name: Check proof revisions in round 8
+      - name: Check proof or reduction revisions in round 8
         id: r8
         if: env.VERIFY_FINISHED != 'true'
         run: bash "$RUNNER_TEMP/check-pass.sh"
