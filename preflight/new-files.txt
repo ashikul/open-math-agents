@@ -1,1 +1,2 @@
 reductions/OeisA212844.conjecture.R1.H1.R1.H2.R1.lean
+proofs/Green75.green_75.R1.H2.R1.H1.lean
