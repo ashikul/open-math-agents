@@ -157,9 +157,9 @@ theorem misses_divisor_test (i : Nat) :
   have er : (3*u)%28=12 := by rw [Nat.mul_mod,hu]
   have eu : (u+3)%28=7 := by rw [Nat.add_mod,hu]
   have hr29 : 2^(3*u)%29=7 := by
-    rw [reduce_exponent 2 29 28 _ (by decide) (by decide), er]
+    rw [reduce_exponent 2 29 28 _ (by decide) (by decide), er] <;> decide
   have hu29 : 2^(u+3)%29=12 := by
-    rw [reduce_exponent 2 29 28 _ (by decide) (by decide), eu]
+    rw [reduce_exponent 2 29 28 _ (by decide) (by decide), eu] <;> decide
   have eh := congrArg (fun n => n%29) eq
   change (h+2^(u+3))%29=(2^(3*u)+1)%29 at eh
   rw [Nat.add_mod h, Nat.add_mod (2^(3*u)), hr29,hu29] at eh
